@@ -1,12 +1,12 @@
 import express from "express";
 import cors from "cors";
-import { config } from "dotenv-safe";
-import jwt from "jsonwebtoken";
 import cookieParser from "cookie-parser";
+import "dotenv/config";
 
 // Routes
 import categoriesRouter from "./routes/categoriesRouter.js";
 import authRouter from "./routes/authRouter.js";
+import accountsRouter from "./routes/accountsRouter.js";
 
 const app = express();
 app.use(express.json());
@@ -16,11 +16,10 @@ app.use(cors({
     credentials: true
 }));
 
-// DOTENV
-config()
 
-app.use("/categories", categoriesRouter)
-app.use("/auth", authRouter)
+app.use("/categories", categoriesRouter);
+app.use("/auth", authRouter);
+app.use("/accounts", accountsRouter)
 
 app.listen(process.env.PORT);
  

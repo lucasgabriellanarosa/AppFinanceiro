@@ -8,16 +8,6 @@ import type { Category, CategoryType } from "@/@types/Categories";
 import "axios"
 import axios from "axios";
 
-// const initialCategories: Category[] = [
-//     { id: "1", name: "Moradia", amount: 1450, type: "despesa" },
-//     { id: "2", name: "Alimentação", amount: 820, type: "despesa" },
-//     { id: "3", name: "Transporte", amount: 340, type: "despesa" },
-//     { id: "4", name: "Lazer", amount: 210.3, type: "despesa" },
-//     { id: "5", name: "Salário", amount: 6840, type: "receita" },
-//     { id: "6", name: "Trabalho extra", amount: 1200, type: "receita" },
-//     { id: "7", name: "Rendimentos", amount: 0, type: "receita" },
-// ];
-
 export default function Categories() {
     const [categories, setCategories] = useState<Category[]>([]);
     const [dialogOpen, setDialogOpen] = useState(false);
