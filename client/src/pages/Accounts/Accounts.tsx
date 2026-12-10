@@ -22,15 +22,21 @@ import type { AccountInterface } from "@/@types/Accounts";
 import AccountsFilter, {
   type OrderByOption,
 } from "./components/AccountsFilter";
+import { formatterBRLtoNumber, formatterToBRL } from "@/utils/formatter";
 
 export default function Accounts() {
   const [accounts, setAccounts] = useState<AccountInterface[]>([]);
   const [orderBy, setOrderBy] = useState<OrderByOption>("name-asc");
 
   const [accountName, setAccountName] = useState("");
-  const [accountInitialBalance, setAccountInitialBalance] = useState(0);
+  const [accountBalance, setAccountBalance] = useState(formatterToBRL(0));
 
   const [open, setOpen] = useState(false);
+
+  const handleBalanceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const digits = e.target.value.replace(/\D/g, "");
+    setAccountBalance(formatterToBRL(Number(digits || 0)));
+  };
 
   const handleGetUserAccounts = async () => {
     const res = await axios.get(`${import.meta.env.VITE_API_URL}/accounts`, {
@@ -43,7 +49,7 @@ export default function Accounts() {
   const handleCreateAccount = async (e: React.SubmitEvent<HTMLFormElement>) => {
     const formData = {
       name: accountName,
-      initial_balance: accountInitialBalance,
+      balance: formatterBRLtoNumber(accountBalance),
     };
 
     e.preventDefault();
@@ -64,7 +70,7 @@ export default function Accounts() {
 
       setOpen(false);
       setAccountName("");
-      setAccountInitialBalance(0);
+      setAccountBalance(formatterToBRL(0));
       handleGetUserAccounts();
     } catch (error) {
       console.log(error);
@@ -152,19 +158,16 @@ export default function Accounts() {
 
             <div className="flex flex-col gap-2">
               <Label
-                htmlFor="account-initial"
+                htmlFor="account-balance"
                 className="uppercase tracking-wider text-[11px] text-neutral-400 font-semibold"
               >
-                Saldo Inicial
+                Saldo
               </Label>
               <Input
-                id="account-initial"
-                value={accountInitialBalance}
-                onChange={(event) =>
-                  setAccountInitialBalance(parseInt(event.target.value))
-                }
+                id="account-balance"
+                value={accountBalance}
+                onChange={handleBalanceChange}
                 min={0}
-                type="number"
               />
             </div>
             <DialogFooter>
@@ -189,8 +192,10 @@ export default function Accounts() {
 
             <AccountsFilter value={orderBy} onChange={setOrderBy} />
 
-            <AccountsList accounts={sortedAccounts} />
-            
+            <AccountsList
+              accounts={sortedAccounts}
+              handleGetUserAccounts={handleGetUserAccounts}
+            />
           </div>
         )}
       </div>

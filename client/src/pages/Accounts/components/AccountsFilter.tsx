@@ -8,7 +8,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export type OrderByOption = "name-asc" | "name-desc" | "balance-asc" | "balance-desc";
+export type OrderByOption =
+  | "name-asc"
+  | "name-desc"
+  | "balance-asc"
+  | "balance-desc";
 
 const ORDER_BY_LABELS: Record<OrderByOption, string> = {
   "name-asc": "A - Z",
@@ -22,14 +26,15 @@ interface AccountsFilterProps {
   onChange: (value: OrderByOption) => void;
 }
 
-export default function AccountsFilter({ value, onChange }: AccountsFilterProps) {
+export default function AccountsFilter({
+  value,
+  onChange,
+}: AccountsFilterProps) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as OrderByOption)}>
-      <SelectTrigger className="w-full max-w-48">
-        <SelectValue>
-          {(v: OrderByOption) => ORDER_BY_LABELS[v]}
-        </SelectValue>
-      </SelectTrigger>
+        <SelectTrigger className="w-full max-w-48">
+          <SelectValue>{(v: OrderByOption) => ORDER_BY_LABELS[v]}</SelectValue>
+        </SelectTrigger>
       <SelectContent>
         <SelectGroup>
           <SelectLabel>Ordenar por...</SelectLabel>
