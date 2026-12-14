@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CategoryGroup from "./components/CategoryGroup";
 import CategoryDialog from "./components/CategoryDialog";
-import type { Category, CategoryType } from "@/@types/Categories";
+import type { Category } from "@/@types/Categories";
 import axios from "axios";
 
 export default function Categories() {
@@ -21,24 +21,14 @@ export default function Categories() {
     setDialogOpen(true);
   }
 
-  function handleSave(data: { name: string; type: CategoryType }) {
+  const handleSave = (category: Category) => {
     if (editing) {
-      setCategories((prev) =>
-        prev.map((c) => (c.id === editing.id ? { ...c, ...data } : c)),
-      );
+      handleEditCategorie(category);
       return;
     }
 
-    setCategories((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), amount: 0, ...data },
-    ]);
-  }
-
-  function handleDelete() {
-    if (!editing) return;
-    setCategories((prev) => prev.filter((c) => c.id !== editing.id));
-  }
+    handleCreateCategorie(category);
+  };
 
   const handleGetUserCategories = async () => {
     const res = await axios.get(`${import.meta.env.VITE_API_URL}/categories`, {
@@ -48,6 +38,63 @@ export default function Categories() {
     if (res.status != 200) return;
 
     setCategories(res.data);
+  };
+
+  const handleCreateCategorie = async (formData: Category) => {
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/categories/create`,
+        formData,
+        {
+          withCredentials: true,
+        },
+      );
+
+      if (res.status == 201) {
+        handleGetUserCategories();
+      }
+    } catch (error) {
+      console.log(error);
+      return;
+    }
+  };
+
+  const handleEditCategorie = async (formData: Category) => {
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/categories/edit/${formData.id}`,
+        formData,
+        {
+          withCredentials: true,
+        },
+      );
+
+      if (res.status == 201) {
+        handleGetUserCategories();
+      }
+    } catch (error) {
+      console.log(error);
+      return;
+    }
+  };
+
+  const handleDeleteCategorie = async (category_id: string) => {
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/categories/delete/${category_id}`,
+        {category_id},
+        {
+          withCredentials: true,
+        },
+      );
+
+      if (res.status == 201) {
+        handleGetUserCategories();
+      }
+    } catch (error) {
+      console.log(error);
+      return;
+    }
   };
 
   useEffect(() => {
@@ -96,7 +143,7 @@ export default function Categories() {
         onOpenChange={setDialogOpen}
         category={editing}
         onSave={handleSave}
-        onDelete={handleDelete}
+        onDelete={handleDeleteCategorie}
       />
     </>
   );

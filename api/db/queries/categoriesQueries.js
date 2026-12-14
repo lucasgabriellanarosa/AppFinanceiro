@@ -23,9 +23,45 @@ async function selectAllCategories(user_id) {
   }));
 }
 
-async function createCategory() {
-  const { rows } = await pool.query(`
-        `);
+async function insertCategorieQuerie(formData) {
+  const { rows } = await pool.query(
+    `
+        INSERT INTO categories (user_id, name, type_id)
+        VALUES ($1, $2, $3)
+        RETURNING *
+    `,
+    [formData.user_id, formData.name, formData.type_id],
+  );
+
+  return rows[0];
 }
 
-export { selectAllCategories };
+async function setCategorieQuerie(user_id, category) {
+  const { rows } = await pool.query(
+    `
+        UPDATE categories
+        SET name = $1
+        WHERE id = $2 AND user_id = $3
+        RETURNING *
+    `,
+    [category.name, category.id, user_id],
+  );
+
+  return rows[0];
+}
+
+async function deleteCategorieQuerie(category_id, user_id) {
+  const { rows } = await pool.query(
+    `
+        DELETE FROM categories
+        WHERE id = $1 AND user_id = $2
+        RETURNING *
+    `,
+    [category_id, user_id],
+  );
+
+  return rows[0];
+}
+
+
+export { selectAllCategories, insertCategorieQuerie, setCategorieQuerie, deleteCategorieQuerie };
