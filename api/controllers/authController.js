@@ -2,7 +2,7 @@ import { createNewUser, getUser } from "../db/queries/authQueries.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
-async function GetUser(req, res) {
+export async function GetUser(req, res) {
   try {
     const user = req.user;
 
@@ -17,7 +17,7 @@ async function GetUser(req, res) {
   }
 }
 
-async function Logout(req, res) {
+export async function Logout(req, res) {
   console.log("logging out...");
   const user = req.user;
 
@@ -33,7 +33,7 @@ async function Logout(req, res) {
   } catch (error) {}
 }
 
-async function RegisterNewUser(req, res) {
+export async function RegisterNewUser(req, res) {
   const formData = req.body;
 
   if (!formData) {
@@ -72,7 +72,7 @@ async function RegisterNewUser(req, res) {
   }
 }
 
-async function Login(req, res) {
+export async function Login(req, res) {
   if (req.method != "POST") return;
 
   const { email, password } = req.body;
@@ -118,5 +118,3 @@ async function Login(req, res) {
     });
   }
 }
-
-export { RegisterNewUser, Logout, Login, GetUser };

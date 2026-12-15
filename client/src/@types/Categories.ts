@@ -1,7 +1,7 @@
 export type CategoryType = "expense" | "income";
 
 export interface Category {
-    id: string;
+    id?: string;
     name: string;
     amount: number;
     type: CategoryType;

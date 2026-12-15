@@ -5,7 +5,7 @@ import {
   selectUserAccountsQuerie,
 } from "../db/queries/accountsQueries.js";
 
-async function getUserAccounts(req, res) {
+export async function getUserAccounts(req, res) {
   const user = req.user;
 
   if (!user) {
@@ -23,7 +23,7 @@ async function getUserAccounts(req, res) {
   }
 }
 
-async function createAccount(req, res) {
+export async function createAccount(req, res) {
   const user = req.user;
   const formData = req.body;
 
@@ -46,7 +46,7 @@ async function createAccount(req, res) {
   }
 }
 
-async function editAccount(req, res) {
+export async function editAccount(req, res) {
   const user = req.user;
   const { id } = req.params;
   const formData = req.body;
@@ -82,7 +82,7 @@ async function editAccount(req, res) {
   }
 }
 
-async function deleteAccount(req, res) {
+export async function deleteAccount(req, res) {
   const user = req.user;
   const { id } = req.params;
 
@@ -105,5 +105,3 @@ async function deleteAccount(req, res) {
     res.status(500).json({ message: "Erro ao deletar conta bancária." });
   }
 }
-
-export { getUserAccounts, createAccount, editAccount, deleteAccount };

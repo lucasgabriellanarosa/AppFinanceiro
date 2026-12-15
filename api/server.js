@@ -7,6 +7,7 @@ import "dotenv/config";
 import categoriesRouter from "./routes/categoriesRouter.js";
 import authRouter from "./routes/authRouter.js";
 import accountsRouter from "./routes/accountsRouter.js";
+import transactionsRouter from "./routes/transactionsRouter.js";
 
 const app = express();
 app.use(express.json());
@@ -16,10 +17,9 @@ app.use(cors({
     credentials: true
 }));
 
-
 app.use("/categories", categoriesRouter);
 app.use("/auth", authRouter);
-app.use("/accounts", accountsRouter)
+app.use("/accounts", accountsRouter);
+app.use("/transactions", transactionsRouter);
 
 app.listen(process.env.PORT);
- 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useContext, useEffect, useState, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,22 +12,22 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Category, CategoryType } from "@/@types/Categories";
+import { UserDataContext } from "@/contexts/UserDataContext";
 
 interface CategoryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   category: Category | null;
-  onSave: (data: Category) => void;
-  onDelete: (category_id: string) => void;
 }
 
 export default function CategoryDialog({
   open,
   onOpenChange,
   category,
-  onSave,
-  onDelete,
 }: CategoryDialogProps) {
+  const { deleteCategory, updateCategory, createCategory } =
+    useContext(UserDataContext);
+
   const [name, setName] = useState("");
   const [type, setType] = useState<CategoryType>("expense");
 
@@ -46,20 +46,24 @@ export default function CategoryDialog({
     const trimmed = name.trim();
     if (!trimmed) return;
 
-    if(!category) return;
+    if (category) {
+      updateCategory({ ...category, name: trimmed });
+      return;
+    } else {
+      console.log("Creating...");
+      createCategory({
+        amount: 0,
+        name: name,
+        type: type,
+      });
+    }
 
-    onSave({
-      ...category,
-      name: trimmed
-    });
     onOpenChange(false);
   }
 
   function handleDelete() {
-
-    if(!category) return;
-
-    onDelete(category.id);
+    if (!category || !category.id) return;
+    deleteCategory(category.id);
     onOpenChange(false);
   }
 

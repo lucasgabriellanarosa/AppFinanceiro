@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CategoryGroup from "./components/CategoryGroup";
 import CategoryDialog from "./components/CategoryDialog";
 import type { Category } from "@/@types/Categories";
-import axios from "axios";
+import { UserDataContext } from "@/contexts/UserDataContext";
 
 export default function Categories() {
-  const [categories, setCategories] = useState<Category[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
+
+  const { categories } = useContext(UserDataContext);
 
   function openCreate() {
     setEditing(null);
@@ -20,86 +21,6 @@ export default function Categories() {
     setEditing(category);
     setDialogOpen(true);
   }
-
-  const handleSave = (category: Category) => {
-    if (editing) {
-      handleEditCategorie(category);
-      return;
-    }
-
-    handleCreateCategorie(category);
-  };
-
-  const handleGetUserCategories = async () => {
-    const res = await axios.get(`${import.meta.env.VITE_API_URL}/categories`, {
-      withCredentials: true,
-    });
-
-    if (res.status != 200) return;
-
-    setCategories(res.data);
-  };
-
-  const handleCreateCategorie = async (formData: Category) => {
-    try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_URL}/categories/create`,
-        formData,
-        {
-          withCredentials: true,
-        },
-      );
-
-      if (res.status == 201) {
-        handleGetUserCategories();
-      }
-    } catch (error) {
-      console.log(error);
-      return;
-    }
-  };
-
-  const handleEditCategorie = async (formData: Category) => {
-    try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_URL}/categories/edit/${formData.id}`,
-        formData,
-        {
-          withCredentials: true,
-        },
-      );
-
-      if (res.status == 201) {
-        handleGetUserCategories();
-      }
-    } catch (error) {
-      console.log(error);
-      return;
-    }
-  };
-
-  const handleDeleteCategorie = async (category_id: string) => {
-    try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_URL}/categories/delete/${category_id}`,
-        {category_id},
-        {
-          withCredentials: true,
-        },
-      );
-
-      if (res.status == 201) {
-        handleGetUserCategories();
-      }
-    } catch (error) {
-      console.log(error);
-      return;
-    }
-  };
-
-  useEffect(() => {
-    handleGetUserCategories();
-  }, []);
 
   return (
     <>
@@ -142,8 +63,6 @@ export default function Categories() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         category={editing}
-        onSave={handleSave}
-        onDelete={handleDeleteCategorie}
       />
     </>
   );

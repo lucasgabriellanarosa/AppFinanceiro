@@ -5,7 +5,7 @@ import {
   setCategorieQuerie,
 } from "../db/queries/categoriesQueries.js";
 
-async function getAllCategories(req, res) {
+export async function getAllCategories(req, res) {
   const user = req.user;
 
   if (!user) {
@@ -20,7 +20,7 @@ async function getAllCategories(req, res) {
   }
 }
 
-async function createCategorie(req, res) {
+export async function createCategorie(req, res) {
   const user = req.user;
   const formData = req.body;
 
@@ -42,7 +42,7 @@ async function createCategorie(req, res) {
   }
 }
 
-async function editCategorie(req, res) {
+export async function editCategorie(req, res) {
   const user = req.user;
   const formData = req.body;
 
@@ -55,7 +55,7 @@ async function editCategorie(req, res) {
   }
 }
 
-async function deleteCategorie(req, res) {
+export async function deleteCategorie(req, res) {
   const user = req.user;
   const formData = req.body;
   
@@ -67,5 +67,3 @@ async function deleteCategorie(req, res) {
     res.status(500).json({ message: "Erro ao editar categoria." });
   }
 }
-
-export { getAllCategories, createCategorie, editCategorie, deleteCategorie };
