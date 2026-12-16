@@ -3,8 +3,7 @@ import { Plus } from "lucide-react";
 import AccountsSummary from "./components/AccountsSummary";
 import AccountsList from "./components/AccountsList";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useContext, useEffect, useState } from "react";
 import {
   Dialog,
   DialogClose,
@@ -17,15 +16,15 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import type { AccountInterface } from "@/@types/Accounts";
 
 import AccountsFilter, {
   type OrderByOption,
 } from "./components/AccountsFilter";
 import { formatterBRLtoNumber, formatterToBRL } from "@/utils/formatter";
+import { UserDataContext } from "@/contexts/UserDataContext";
 
 export default function Accounts() {
-  const [accounts, setAccounts] = useState<AccountInterface[]>([]);
+  const { accounts, getAccounts, createAccount } = useContext(UserDataContext);
   const [orderBy, setOrderBy] = useState<OrderByOption>("name-asc");
 
   const [accountName, setAccountName] = useState("");
@@ -38,14 +37,6 @@ export default function Accounts() {
     setAccountBalance(formatterToBRL(Number(digits || 0)));
   };
 
-  const handleGetUserAccounts = async () => {
-    const res = await axios.get(`${import.meta.env.VITE_API_URL}/accounts`, {
-      withCredentials: true,
-    });
-
-    setAccounts(res.data);
-  };
-
   const handleCreateAccount = async (e: React.SubmitEvent<HTMLFormElement>) => {
     const formData = {
       name: accountName,
@@ -54,28 +45,12 @@ export default function Accounts() {
 
     e.preventDefault();
 
-    try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_URL}/accounts/create`,
-        formData,
-        {
-          withCredentials: true,
-        },
-      );
+    await createAccount(formData);
 
-      if (res.status != 200) {
-        console.log(res);
-        return;
-      }
-
-      setOpen(false);
-      setAccountName("");
-      setAccountBalance(formatterToBRL(0));
-      handleGetUserAccounts();
-    } catch (error) {
-      console.log(error);
-      return;
-    }
+    setOpen(false);
+    setAccountName("");
+    setAccountBalance(formatterToBRL(0));
+    getAccounts();
   };
 
   const calcTotalBalance = () => {
@@ -101,7 +76,7 @@ export default function Accounts() {
   });
 
   useEffect(() => {
-    handleGetUserAccounts();
+    getAccounts();
   }, []);
 
   return (
@@ -194,7 +169,6 @@ export default function Accounts() {
 
             <AccountsList
               accounts={sortedAccounts}
-              handleGetUserAccounts={handleGetUserAccounts}
             />
           </div>
         )}

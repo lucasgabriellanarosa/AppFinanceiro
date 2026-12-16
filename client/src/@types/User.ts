@@ -24,4 +24,7 @@ export type UserDataContextType = {
 
   accounts: AccountInterface[];
   getAccounts: () => Promise<void>;
+  createAccount: (formData: { name: string; balance: number }) => Promise<void>;
+  updateAccount: (account: AccountInterface, name: string, balance: string) => Promise<void>;
+  deleteAccount: (account_id: string) => Promise<void>;
 };

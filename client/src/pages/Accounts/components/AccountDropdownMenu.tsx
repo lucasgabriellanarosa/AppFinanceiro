@@ -18,20 +18,21 @@ import {
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { AccountInterface } from "@/@types/Accounts";
-import { formatterBRLtoNumber, formatterToBRL } from "@/utils/formatter";
-import axios from "axios";
+import { formatterToBRL } from "@/utils/formatter";
+import { UserDataContext } from "@/contexts/UserDataContext";
 
 type Mode = "edit" | "delete";
 
 export default function AccountDropdownMenu({
   account,
-  handleGetUserAccounts,
 }: {
   account: AccountInterface;
-  handleGetUserAccounts: () => Promise<void>;
 }) {
+  const { getAccounts, updateAccount, deleteAccount } =
+    useContext(UserDataContext);
+
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("edit");
   const [isLoading, setIsLoading] = useState(false);
@@ -55,43 +56,24 @@ export default function AccountDropdownMenu({
 
   const handleEditAccount = async (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      setIsLoading(true);
+    setIsLoading(true);
 
-      await axios.put(
-        `${import.meta.env.VITE_API_URL}/accounts/edit/${account.id}`,
-        { name, balance: formatterBRLtoNumber(balance) },
-        { withCredentials: true },
-      );
+    await updateAccount(account, name, balance);
 
-      setOpen(false);
-      handleGetUserAccounts();
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
+    setIsLoading(false);
+    setOpen(false);
+    getAccounts();
   };
 
   const handleDeleteAccount = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
 
-    try {
-      setIsLoading(true);
+    await deleteAccount(account.id);
 
-      await axios.post(
-        `${import.meta.env.VITE_API_URL}/accounts/delete/${account.id}`, {},
-        { withCredentials: true }
-      );
-
-      setOpen(false);
-      handleGetUserAccounts();
-    } catch (error) {
-      console.error(error);
-      // mostre um toast/erro para o usuário
-    } finally {
-      setIsLoading(false);
-    }
+    setOpen(false);
+    setIsLoading(false);
+    getAccounts();
   };
 
   return (
@@ -179,10 +161,7 @@ export default function AccountDropdownMenu({
                 variant={isEdit ? "default" : "destructive"}
                 disabled={isLoading}
               >
-                {
-                isEdit
-                    ? "Salvar Alterações"
-                    : "Deletar Conta"}
+                {isEdit ? "Salvar Alterações" : "Deletar Conta"}
               </Button>
             </DialogFooter>
           </form>

@@ -4,6 +4,7 @@ import type { Category } from "@/@types/Categories";
 import { useEffect } from "react";
 import axios from "axios";
 import type { AccountInterface } from "@/@types/Accounts";
+import { formatterBRLtoNumber } from "@/utils/formatter";
 
 export const UserDataContext = createContext<UserDataContextType>({
   categories: [],
@@ -14,6 +15,9 @@ export const UserDataContext = createContext<UserDataContextType>({
 
   accounts: [],
   getAccounts: async () => {},
+  createAccount: async () => {},
+  updateAccount: async () => {},
+  deleteAccount: async () => {},
 });
 
 export const UserDataProvider = ({
@@ -37,6 +41,58 @@ export const UserDataProvider = ({
       setAccounts(res.data);
     } catch (error) {
       console.log(error);
+    }
+  };
+
+  const createAccount = async (formData: { name: string; balance: number }) => {
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/accounts/create`,
+        formData,
+        {
+          withCredentials: true,
+        },
+      );
+
+      if (res.status != 200) {
+        console.log(res);
+        return;
+      }
+    } catch (error) {
+      console.log(error);
+      return;
+    }
+  };
+
+  const updateAccount = async (
+    account: AccountInterface,
+    name: string,
+    balance: string,
+  ) => {
+    try {
+      await axios.put(
+        `${import.meta.env.VITE_API_URL}/accounts/edit/${account.id}`,
+        { name, balance: formatterBRLtoNumber(balance) },
+        { withCredentials: true },
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const deleteAccount = async (account_id: string) => {
+    try {
+
+      await axios.post(
+        `${import.meta.env.VITE_API_URL}/accounts/delete/${account_id}`,
+        {},
+        { withCredentials: true },
+      );
+
+      getAccounts();
+    } catch (error) {
+      console.error(error);
+    } finally {
     }
   };
 
@@ -136,8 +192,12 @@ export const UserDataProvider = ({
         createCategory,
         updateCategory,
         deleteCategory,
+
         accounts,
         getAccounts,
+        createAccount,
+        updateAccount,
+        deleteAccount
       }}
     >
       {children}
