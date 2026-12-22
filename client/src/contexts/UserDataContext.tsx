@@ -1,12 +1,15 @@
-import { createContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import type { UserDataContextType } from "@/@types/User";
 import type { Category } from "@/@types/Categories";
-import { useEffect } from "react";
 import axios from "axios";
 import type { AccountInterface } from "@/@types/Accounts";
 import { formatterBRLtoNumber } from "@/utils/formatter";
+import type { TransactionInterface } from "@/@types/Transactions";
 
 export const UserDataContext = createContext<UserDataContextType>({
+  isPageLoading: false,
+  setIsPageLoading: () => {},
+
   categories: [],
   getCategories: async () => {},
   createCategory: async () => {},
@@ -18,6 +21,10 @@ export const UserDataContext = createContext<UserDataContextType>({
   createAccount: async () => {},
   updateAccount: async () => {},
   deleteAccount: async () => {},
+
+  transactions: [],
+  getTransactions: async () => {},
+  createTransaction: async () => {},
 });
 
 export const UserDataProvider = ({
@@ -25,10 +32,24 @@ export const UserDataProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  const [isPageLoading, setIsPageLoading] = useState(true);
+  const [isPageLoading, setIsPageLoading] = useState(false);
 
   const [accounts, setAccounts] = useState<AccountInterface[] | []>([]);
   const [categories, setCategories] = useState<Category[] | []>([]);
+  const [transactions, setTransactions] = useState<TransactionInterface[] | []>(
+    [],
+  );
+
+  const loadData = async () => {
+    setIsPageLoading(true);
+    await getAccounts();
+    await getCategories();
+    setIsPageLoading(false);
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   // <----- ACCOUNTS ----->
 
@@ -37,6 +58,8 @@ export const UserDataProvider = ({
       const res = await axios.get(`${import.meta.env.VITE_API_URL}/accounts`, {
         withCredentials: true,
       });
+
+      if (res.status != 200) return;
 
       setAccounts(res.data);
     } catch (error) {
@@ -82,7 +105,6 @@ export const UserDataProvider = ({
 
   const deleteAccount = async (account_id: string) => {
     try {
-
       await axios.post(
         `${import.meta.env.VITE_API_URL}/accounts/delete/${account_id}`,
         {},
@@ -99,13 +121,21 @@ export const UserDataProvider = ({
   // <----- CATEGORIES ----->
 
   const getCategories = async () => {
-    const res = await axios.get(`${import.meta.env.VITE_API_URL}/categories`, {
-      withCredentials: true,
-    });
+    try {
+      const res = await axios.get(
+        `${import.meta.env.VITE_API_URL}/categories`,
+        {
+          withCredentials: true,
+        },
+      );
 
-    if (res.status != 200) return;
+      if (res.status != 200) return;
 
-    setCategories(res.data);
+      setCategories(res.data);
+    } catch (error) {
+      console.log(error);
+      return;
+    }
   };
 
   const createCategory = async (formData: Category) => {
@@ -165,28 +195,70 @@ export const UserDataProvider = ({
     }
   };
 
-  useEffect(() => {
-    const loadData = () => {
-      setIsPageLoading(true);
+  // <----- TRANSACTIONS ----->
+  const getTransactions = async () => {
+    try {
+      const res = await axios.get(
+        `${import.meta.env.VITE_API_URL}/transactions/`,
+        {
+          withCredentials: true,
+        },
+      );
 
-      try {
-        getAccounts();
-        getCategories();
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setIsPageLoading(false);
-      }
-    };
-    loadData();
-  }, []);
+      if (res.status != 200) return;
 
-  if (isPageLoading) {
-    return <h1>Carregando...</h1>;
-  }
+      const transactions = res.data.map(
+        (transaction: TransactionInterface) => ({
+          ...transaction,
+          date: new Date(transaction.date),
+        }),
+      );
+
+      setTransactions(transactions);
+    } catch (error) {
+      console.log(error);
+      return;
+    }
+  };
+
+  const createTransaction = async (formData: TransactionInterface) => {
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/transactions/create`,
+        formData,
+        {
+          withCredentials: true,
+        },
+      );
+
+      if(res.status != 201) return;
+      console.log(res.data)
+
+      setTransactions([...transactions, {
+        id: res.data.id,
+        account: formData.account,
+        amount: formData.amount,
+        category: formData.category,
+        date: formData.date,
+        description: formData.description,
+        related_account: formData.related_account,
+        type: formData.type
+      }]);
+
+    } catch (error) {
+      console.log(error);
+      return;
+    }
+  };
+
+  if (isPageLoading) return;
+
   return (
     <UserDataContext.Provider
       value={{
+        isPageLoading,
+        setIsPageLoading,
+
         categories,
         getCategories,
         createCategory,
@@ -197,7 +269,11 @@ export const UserDataProvider = ({
         getAccounts,
         createAccount,
         updateAccount,
-        deleteAccount
+        deleteAccount,
+
+        transactions,
+        getTransactions,
+        createTransaction,
       }}
     >
       {children}

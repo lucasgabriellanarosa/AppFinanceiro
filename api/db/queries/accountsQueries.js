@@ -9,6 +9,15 @@ async function selectUserAccountsQuerie(user_id) {
   return rows;
 }
 
+async function getAccountByID(user_id, account) {
+  const { rows } = await pool.query(`
+    SELECT * FROM accounts
+    WHERE user_id = '${user_id}' AND name = '${account}'
+    `);
+
+  return rows[0];
+}
+
 async function createAccountQuerie(formData) {
   const { rows } = await pool.query(
     `
@@ -49,4 +58,10 @@ async function deleteAccountQuerie(account_id, user_id) {
   return rows[0];
 }
 
-export { selectUserAccountsQuerie, createAccountQuerie, editAccountQuerie, deleteAccountQuerie };
+export {
+  selectUserAccountsQuerie,
+  getAccountByID,
+  createAccountQuerie,
+  editAccountQuerie,
+  deleteAccountQuerie,
+};

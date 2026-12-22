@@ -1,10 +1,55 @@
 import pool from "../pool.js";
 
 export async function selectUserTransactionsQuerie(user_id) {
-    const { rows } = await pool.query(`
-        SELECT * FROM transactions
-        WHERE user_id = $1
-    `, [user_id]);
+  const { rows } = await pool.query(
+    `
+    SELECT
+        t.id,
+        ft.name AS type,
+        t.description,
+        t.date,
+        a.name AS account,
+        t.amount AS amount,
+        related_account.name AS related_account
+    FROM transactions t
+    JOIN financial_type ft
+        ON t.type_id = ft.id
+    JOIN accounts a
+        ON t.account_id = a.id
+    LEFT JOIN accounts related_account
+        ON t.related_account_id = related_account.id
+    WHERE t.user_id = $1
+    ORDER BY t.date DESC;
+    `,
+    [user_id],
+  );
 
-    return rows[0];
+  return rows.map((row) => ({
+    ...row,
+    amount: Number(row.amount),
+  }));
+}
+
+export async function insertTransaction(queryData) {
+  const { rows } = await pool.query(
+    `
+      INSERT INTO transactions 
+      (user_id, account_id, category_id, related_account_id,
+      type_id, amount, description, date)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      RETURNING *
+    `,
+    [
+      queryData.user_id,
+      queryData.account_id,
+      queryData.category_id,
+      queryData.related_account_id,
+      queryData.type_id,
+      queryData.amount,
+      queryData.description,
+      queryData.date,
+    ],
+  );
+
+  return rows[0];
 }

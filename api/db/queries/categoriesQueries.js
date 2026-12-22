@@ -23,6 +23,15 @@ async function selectAllCategories(user_id) {
   }));
 }
 
+async function getCategoryByID(user_id, category) {
+  const { rows } = await pool.query(`
+    SELECT * FROM categories
+    WHERE user_id = '${user_id}' AND name = '${category}'
+    `);
+
+  return rows[0];
+}
+
 async function insertCategorieQuerie(formData) {
   const { rows } = await pool.query(
     `
@@ -64,4 +73,4 @@ async function deleteCategorieQuerie(category_id, user_id) {
 }
 
 
-export { selectAllCategories, insertCategorieQuerie, setCategorieQuerie, deleteCategorieQuerie };
+export { selectAllCategories, getCategoryByID, insertCategorieQuerie, setCategorieQuerie, deleteCategorieQuerie };

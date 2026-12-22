@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import AccountsFilter, {
   type OrderByOption,
 } from "./components/AccountsFilter";
-import { formatterBRLtoNumber, formatterToBRL } from "@/utils/formatter";
+import { formatterBRLtoNumber, formatterToBRL, onChangeFormatterToBRL } from "@/utils/formatter";
 import { UserDataContext } from "@/contexts/UserDataContext";
 
 export default function Accounts() {
@@ -31,11 +31,6 @@ export default function Accounts() {
   const [accountBalance, setAccountBalance] = useState(formatterToBRL(0));
 
   const [open, setOpen] = useState(false);
-
-  const handleBalanceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digits = e.target.value.replace(/\D/g, "");
-    setAccountBalance(formatterToBRL(Number(digits || 0)));
-  };
 
   const handleCreateAccount = async (e: React.SubmitEvent<HTMLFormElement>) => {
     const formData = {
@@ -141,7 +136,7 @@ export default function Accounts() {
               <Input
                 id="account-balance"
                 value={accountBalance}
-                onChange={handleBalanceChange}
+                onChange={(e) => setAccountBalance(onChangeFormatterToBRL(e))}
                 min={0}
               />
             </div>

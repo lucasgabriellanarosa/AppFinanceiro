@@ -1,5 +1,6 @@
 import type { AccountInterface } from "./Accounts";
 import type { Category } from "./Categories";
+import type { TransactionInterface } from "./Transactions";
 
 export interface UserInterface {
   id: string;
@@ -16,6 +17,9 @@ export type UserContextType = {
 };
 
 export type UserDataContextType = {
+  isPageLoading: boolean;
+  setIsPageLoading: React.Dispatch<React.SetStateAction<boolean>>;
+
   categories: Category[];
   getCategories: () => Promise<void>;
   createCategory: (formData: Category) => Promise<void>;
@@ -27,4 +31,9 @@ export type UserDataContextType = {
   createAccount: (formData: { name: string; balance: number }) => Promise<void>;
   updateAccount: (account: AccountInterface, name: string, balance: string) => Promise<void>;
   deleteAccount: (account_id: string) => Promise<void>;
+
+  transactions: TransactionInterface[];
+  getTransactions: () => Promise<void>;
+  createTransaction: (formData: TransactionInterface) => Promise<void>;
+  
 };

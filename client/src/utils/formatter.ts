@@ -13,3 +13,11 @@ export function formatterBRLtoNumber(value: string): number {
     .replace(",", ".");
   return Number(normalized);
 }
+
+export const onChangeFormatterToBRL = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const digits = e.target.value.replace(/\D/g, "");
+
+  const formatted = formatterToBRL(Number(digits || 0));
+
+  return formatted;
+};

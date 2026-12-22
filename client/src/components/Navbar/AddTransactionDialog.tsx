@@ -1,5 +1,5 @@
 import { ChevronDownIcon, Plus } from "lucide-react";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
@@ -31,37 +31,82 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import InputComponent from "../InputComponent";
-import { UserDataContext } from "@/contexts/UserDataContext";
 
-const items = [
-  { label: "Apple", value: "apple" },
-  { label: "Banana", value: "banana" },
-  { label: "Blueberry", value: "blueberry" },
-  { label: "Grapes", value: "grapes" },
-  { label: "Pineapple", value: "pineapple" },
-];
+import { UserDataContext } from "@/contexts/UserDataContext";
+import { Label } from "../ui/label";
+import type { Category } from "@/@types/Categories";
+import type {
+  TransactionInterface,
+  TransactionType,
+} from "@/@types/Transactions";
+import {
+  formatterBRLtoNumber,
+  formatterToBRL,
+  onChangeFormatterToBRL,
+} from "@/utils/formatter";
+import { Input } from "../ui/input";
 
 export default function AddTransactionDialog() {
-  const [date, setDate] = useState<Date>();
-  const { categories } = useContext(UserDataContext);
+  const { categories, accounts, createTransaction } =
+    useContext(UserDataContext);
 
-  if(categories < []) return;
+  const [filteredCategories, setFilteredCategories] = useState<Category[]>([]);
+
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState(formatterToBRL(0));
+  const [date, setDate] = useState<Date>(new Date());
+  const [type, setType] = useState<TransactionType>("expense");
+  const [selectedAccount, setSelectedAccount] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedDestination, setSelectedDestination] = useState("");
+
+  useEffect(() => {
+    if (accounts.length > 0) {
+      setSelectedAccount(accounts[0].name);
+      setSelectedDestination(accounts[1]?.name ?? "");
+    }
+  }, [accounts]);
+
+  useEffect(() => {
+    const filter = categories.filter((cat) => cat.type === type);
+
+    setFilteredCategories(filter);
+    setSelectedCategory(filter[0]?.name ?? "");
+  }, [type, categories]);
+
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const formData: TransactionInterface = {
+      account: selectedAccount,
+      amount: formatterBRLtoNumber(amount),
+      category: selectedCategory,
+      date: date,
+      description: description,
+      related_account: selectedDestination,
+      type: type,
+    };
+
+    createTransaction(formData);
+  };
+
+  if (categories.length === 0 || accounts.length === 0) return null;
 
   return (
     <Dialog>
-      <form>
-        <DialogTrigger
-          render={
-            <button className="bg-indigo-500 p-2 text-white rounded-md md:w-full">
-              <Plus size={16} className="md:hidden" />
-              <span className="hidden md:block text-xs">
-                + Adicionar Lançamento
-              </span>
-            </button>
-          }
-        />
-        <DialogContent className="sm:max-w-sm">
+      <DialogTrigger
+        render={
+          <button className="bg-indigo-500 p-2 text-white rounded-md md:w-full">
+            <Plus size={16} className="md:hidden" />
+            <span className="hidden md:block text-xs">
+              + Adicionar Lançamento
+            </span>
+          </button>
+        }
+      />
+
+      <DialogContent className="sm:max-w-sm">
+        <form onSubmit={(e) => handleSubmit(e)}>
           <DialogHeader className="text-sm">
             <DialogTitle>Novo lançamento</DialogTitle>
             <DialogDescription className="text-xs">
@@ -70,99 +115,221 @@ export default function AddTransactionDialog() {
           </DialogHeader>
 
           <FieldGroup className="gap-4">
-            <InputComponent
-              label="Descrição"
-              htmlId="description"
-              placeholder="Ex: Conta de luz"
-              type="text"
-            />
+            <Field className="flex flex-col gap-2">
+              <Label
+                htmlFor="transaction_description"
+                className="uppercase tracking-wider text-[11px] text-neutral-400 font-semibold"
+              >
+                Descrição
+              </Label>
+              <Input
+                id="transaction_description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                min={0}
+                placeholder="Ex: Conta de luz"
+              />
+            </Field>
 
-            <InputComponent
-              label="Valor"
-              htmlId="value"
-              placeholder="R$ 0,00"
-              type="number"
-            />
+            <Field className="flex flex-col gap-2">
+              <Label
+                htmlFor="transaction_value"
+                className="uppercase tracking-wider text-[11px] text-neutral-400 font-semibold"
+              >
+                Valor
+              </Label>
+              <Input
+                id="transaction_value"
+                value={amount}
+                onChange={(e) => setAmount(onChangeFormatterToBRL(e))}
+                min={0}
+              />
+            </Field>
+
+            <Field>
+              <div className="flex flex-col gap-2">
+                <Label className="uppercase tracking-wider text-[11px] text-neutral-400 font-semibold">
+                  Tipo
+                </Label>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    type="button"
+                    variant={type === "expense" ? "default" : "outline"}
+                    onClick={() => setType("expense")}
+                    className={
+                      type === "expense"
+                        ? "bg-indigo-500 text-white hover:bg-indigo-600"
+                        : ""
+                    }
+                  >
+                    Despesa
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant={type === "income" ? "default" : "outline"}
+                    onClick={() => setType("income")}
+                    className={
+                      type === "income"
+                        ? "bg-indigo-500 text-white hover:bg-indigo-600"
+                        : ""
+                    }
+                  >
+                    Receita
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant={type === "transaction" ? "default" : "outline"}
+                    onClick={() => setType("transaction")}
+                    className={
+                      type === "transaction"
+                        ? "bg-indigo-500 text-white hover:bg-indigo-600"
+                        : ""
+                    }
+                  >
+                    Transação
+                  </Button>
+                </div>
+              </div>
+            </Field>
 
             <div className="grid grid-cols-2 gap-4">
-
-              <Field className="gap-1">
-                <FieldLabel htmlFor="account" className="text-[13px]">
-                  Conta
-                </FieldLabel>
-                <Select defaultValue={"apple"} id="account" items={items}>
-                  <SelectTrigger size="sm" className="text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectLabel>Fruits</SelectLabel>
-                      {items.map((item) => (
-                        <SelectItem
-                          key={item.value}
-                          value={item.value}
-                          className="text-xs"
-                        >
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Field>
-
               <Field className="gap-1">
                 <FieldLabel
-                  htmlFor="transaction_category"
+                  htmlFor="transaction_account"
                   className="text-[13px]"
                 >
-                  Categoria
+                  Conta
                 </FieldLabel>
+
                 <Select
-                  defaultValue={categories[0]?.name}
-                  id="transaction_category"
+                  value={selectedAccount}
+                  onValueChange={(value) =>
+                    setSelectedAccount(value ? value : "")
+                  }
+                  id="transaction_account"
                 >
                   <SelectTrigger size="sm" className="text-xs">
-                    <SelectValue />
+                    <SelectValue placeholder="Selecione uma conta" />
                   </SelectTrigger>
+
                   <SelectContent>
                     <SelectGroup>
-                      <SelectLabel>Categorias</SelectLabel>
-                      {categories.map((category) => (
+                      <SelectLabel>Contas</SelectLabel>
+
+                      {accounts.map((account) => (
                         <SelectItem
-                          key={category.id}
-                          value={category.name}
+                          key={account.id}
+                          value={account.name}
                           className="text-xs"
                         >
-                          {category.name}
+                          {account.name}
                         </SelectItem>
                       ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
               </Field>
+
+              {type === "transaction" ? (
+                <Field className="gap-1">
+                  <FieldLabel htmlFor="related_account" className="text-[13px]">
+                    Conta de destino
+                  </FieldLabel>
+
+                  <Select
+                    value={selectedDestination}
+                    onValueChange={(value) =>
+                      setSelectedDestination(value ? value : "")
+                    }
+                  >
+                    <SelectTrigger size="sm" className="text-xs">
+                      <SelectValue placeholder="Selecione" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectLabel>Contas</SelectLabel>
+
+                        {accounts.map((account) => (
+                          <SelectItem
+                            key={account.id}
+                            value={account.name}
+                            disabled={account.name === selectedAccount}
+                            className="text-xs"
+                          >
+                            {account.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
+              ) : (
+                <Field className="gap-1">
+                  <FieldLabel
+                    htmlFor="transaction_category"
+                    className="text-[13px]"
+                  >
+                    Categoria
+                  </FieldLabel>
+
+                  <Select
+                    value={selectedCategory}
+                    onValueChange={(value) =>
+                      setSelectedCategory(value ? value : "")
+                    }
+                    id="transaction_category"
+                  >
+                    <SelectTrigger size="sm" className="text-xs">
+                      <SelectValue placeholder="Selecione uma categoria" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectLabel>Categorias</SelectLabel>
+
+                        {filteredCategories.map((category) => (
+                          <SelectItem
+                            key={category.id}
+                            value={category.name}
+                            className="text-xs"
+                          >
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
+              )}
             </div>
 
             <Field className="gap-1">
               <FieldLabel htmlFor="date" className="text-[13px]">
                 Data
               </FieldLabel>
+
               <Popover>
                 <PopoverTrigger
                   render={
                     <Button
-                      variant={"outline"}
+                      variant="outline"
                       data-empty={!date}
-                      className="text-xs justify-between text-left font-normaldata-[empty=true]:text-muted-foreground"
+                      className="text-xs justify-between text-left font-normal data-[empty=true]:text-muted-foreground"
                     >
                       {date ? format(date, "PPP") : <span>Pick a date</span>}
                       <ChevronDownIcon data-icon="inline-end" />
                     </Button>
                   }
                 />
+
                 <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
                     mode="single"
+                    required
                     selected={date}
                     onSelect={setDate}
                     defaultMonth={date}
@@ -180,12 +347,13 @@ export default function AddTransactionDialog() {
                 </Button>
               }
             />
+
             <Button type="submit" size="sm" className="text-xs">
               Salvar Lançamento
             </Button>
           </DialogFooter>
-        </DialogContent>
-      </form>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

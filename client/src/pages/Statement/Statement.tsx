@@ -1,19 +1,14 @@
 import CardContainer from "@/components/CardContainer";
 import TransactionFilters from "./components/TransactionFilters";
 import TransactionList from "./components/TransactionList";
-import { useEffect } from "react";
-import axios from "axios";
+import { useContext, useEffect } from "react";
+import { UserDataContext } from "@/contexts/UserDataContext";
 
 export default function Statement() {
-
-  const handleGetUserTransactions = async () => {
-    const res = await axios.get(`${import.meta.env.VITE_API_URL}/transactions/`, {
-      withCredentials: true,
-    });
-  };
+  const { transactions, getTransactions } = useContext(UserDataContext);
 
   useEffect(() => {
-    handleGetUserTransactions();
+    getTransactions();
   }, []);
 
   return (
@@ -30,15 +25,26 @@ export default function Statement() {
         </p>
       </header>
 
-      <div className="flex flex-col gap-2">
-        <CardContainer>
-          <TransactionFilters />
-        </CardContainer>
+      {transactions.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-12 text-center">
+          <p className="font-medium text-neutral-700">
+            Nenhuma movimentação realizada
+          </p>
+          <p className="text-sm text-neutral-500">
+            Você ainda não criou nenhuma movimentação.
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <CardContainer>
+            <TransactionFilters />
+          </CardContainer>
 
-        <CardContainer>
-          <TransactionList />
-        </CardContainer>
-      </div>
+          <CardContainer>
+            <TransactionList />
+          </CardContainer>
+        </div>
+      )}
     </>
   );
 }
