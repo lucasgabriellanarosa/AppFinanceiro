@@ -25,6 +25,7 @@ export const UserDataContext = createContext<UserDataContextType>({
   transactions: [],
   getTransactions: async () => {},
   createTransaction: async () => {},
+  deleteTransaction: async () => {}
 });
 
 export const UserDataProvider = ({
@@ -214,6 +215,7 @@ export const UserDataProvider = ({
         }),
       );
 
+
       setTransactions(transactions);
     } catch (error) {
       console.log(error);
@@ -251,6 +253,25 @@ export const UserDataProvider = ({
     }
   };
 
+  const deleteTransaction= async (transaction_id: string) => {
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/transactions/delete/${transaction_id}`,
+        { transaction_id },
+        {
+          withCredentials: true,
+        },
+      );
+
+      if (res.status == 201) {
+        getTransactions();
+      }
+    } catch (error) {
+      console.log(error);
+      return;
+    }
+  };
+
   if (isPageLoading) return;
 
   return (
@@ -274,6 +295,7 @@ export const UserDataProvider = ({
         transactions,
         getTransactions,
         createTransaction,
+        deleteTransaction,
       }}
     >
       {children}

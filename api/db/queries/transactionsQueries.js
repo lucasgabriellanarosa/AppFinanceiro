@@ -9,6 +9,7 @@ export async function selectUserTransactionsQuerie(user_id) {
         t.description,
         t.date,
         a.name AS account,
+        c.name AS category,
         t.amount AS amount,
         related_account.name AS related_account
     FROM transactions t
@@ -16,6 +17,8 @@ export async function selectUserTransactionsQuerie(user_id) {
         ON t.type_id = ft.id
     JOIN accounts a
         ON t.account_id = a.id
+    LEFT JOIN categories c
+        ON t.category_id = c.id
     LEFT JOIN accounts related_account
         ON t.related_account_id = related_account.id
     WHERE t.user_id = $1
@@ -49,6 +52,19 @@ export async function insertTransaction(queryData) {
       queryData.description,
       queryData.date,
     ],
+  );
+
+  return rows[0];
+}
+
+export async function deleteTransactionQuerie(transaction_id, user_id) {
+  const { rows } = await pool.query(
+    `
+        DELETE FROM transactions
+        WHERE id = $1 AND user_id = $2
+        RETURNING *
+    `,
+    [transaction_id, user_id],
   );
 
   return rows[0];

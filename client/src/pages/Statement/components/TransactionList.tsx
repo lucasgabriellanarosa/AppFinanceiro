@@ -5,9 +5,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { useContext } from "react";
-import { UserDataContext } from "@/contexts/UserDataContext";
-import type { TransactionType } from "@/@types/Transactions";
+import type {
+  TransactionInterface,
+  TransactionType,
+} from "@/@types/Transactions";
 import { formatterToBRL } from "@/utils/formatter";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -46,8 +47,15 @@ const typeStyles: Record<TransactionType, TypeStyle> = {
   },
 };
 
-export default function TransactionList() {
-  const { transactions } = useContext(UserDataContext);
+interface TransactionListProps {
+  transactions: TransactionInterface[];
+  onSelect: (transaction: TransactionInterface) => void;
+}
+
+export default function TransactionList({
+  transactions,
+  onSelect,
+}: TransactionListProps) {
 
   return (
     <ul className="flex flex-col gap-3">
@@ -57,7 +65,11 @@ export default function TransactionList() {
 
         return (
           <li key={transaction.id} className="flex flex-col gap-3">
-            <div className="flex flex-row items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onSelect(transaction)}
+              className="flex w-full flex-row items-center justify-between gap-2 rounded-md text-left hover:bg-neutral-50"
+            >
               <span className={`rounded-sm p-1.5 ${badge}`}>
                 <Icon size={16} />
               </span>
@@ -66,14 +78,17 @@ export default function TransactionList() {
                 <h4 className="font-medium">{transaction.description}</h4>
                 <p className="font-light text-[11px] text-neutral-500">
                   {format(transaction.date, "dd/MM/yyyy", { locale: ptBR })} -{" "}
-                  {transaction.account}
+                  {transaction.account}{" "}
+                  {transaction.related_account
+                    ? "para " + transaction.related_account
+                    : ""}
                 </p>
               </div>
 
               <span className={`font-medium ${text}`}>
                 {sign} {formatterToBRL(transaction.amount)}
               </span>
-            </div>
+            </button>
 
             {!isLast && <Separator />}
           </li>

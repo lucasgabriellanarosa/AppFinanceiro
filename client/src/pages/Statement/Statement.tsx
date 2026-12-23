@@ -1,15 +1,50 @@
 import CardContainer from "@/components/CardContainer";
 import TransactionFilters from "./components/TransactionFilters";
 import TransactionList from "./components/TransactionList";
-import { useContext, useEffect } from "react";
+import TransactionDialog from "./components/TransactionDialog";
+import { useTransactionFilters } from "@/hooks/useTransactionFilters";
+import { useContext, useEffect, useState } from "react";
 import { UserDataContext } from "@/contexts/UserDataContext";
+import type { TransactionInterface } from "@/@types/Transactions";
 
 export default function Statement() {
-  const { transactions, getTransactions } = useContext(UserDataContext);
+  const { transactions, getTransactions, deleteTransaction } = useContext(UserDataContext);
+  const [selected, setSelected] = useState<TransactionInterface | null>(null);
+
+  const {
+    filters,
+    setFilter,
+    resetFilters,
+    options,
+    filtered,
+    advancedCount,
+    activeCount,
+  } = useTransactionFilters(transactions);
 
   useEffect(() => {
     getTransactions();
   }, []);
+
+  function handleSave(transaction: TransactionInterface) {
+    // TODO: chamar o endpoint de editar quando ele existir
+    console.log("Salvar alterações:", transaction);
+    setSelected(null);
+  }
+
+  const handleDelete = async() => {
+    
+    if(!selected?.id){return};
+    
+    try {
+      const res = await deleteTransaction(selected.id);
+
+      console.log(res)
+
+    } catch (error) {
+      
+    }
+    setSelected(null);
+  }
 
   return (
     <>
@@ -37,14 +72,48 @@ export default function Statement() {
       ) : (
         <div className="flex flex-col gap-2">
           <CardContainer>
-            <TransactionFilters />
+            <TransactionFilters
+              filters={filters}
+              options={options}
+              onChange={setFilter}
+              onReset={resetFilters}
+              advancedCount={advancedCount}
+              activeCount={activeCount}
+              resultCount={filtered.length}
+              totalCount={transactions.length}
+            />
           </CardContainer>
 
           <CardContainer>
-            <TransactionList />
+            {filtered.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+                <p className="font-medium text-neutral-700">
+                  Nenhuma movimentação encontrada
+                </p>
+                <p className="text-sm text-neutral-500">
+                  Nenhuma movimentação corresponde aos filtros escolhidos.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="text-[11px] font-semibold uppercase tracking-wider text-indigo-500"
+                >
+                  Limpar filtros
+                </button>
+              </div>
+            ) : (
+              <TransactionList transactions={filtered} onSelect={setSelected} />
+            )}
           </CardContainer>
         </div>
       )}
+
+      <TransactionDialog
+        transaction={selected}
+        onClose={() => setSelected(null)}
+        onSave={handleSave}
+        onDelete={handleDelete}
+      />
     </>
   );
 }

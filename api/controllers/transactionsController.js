@@ -1,6 +1,7 @@
 import { getAccountByID } from "../db/queries/accountsQueries.js";
 import { getCategoryByID } from "../db/queries/categoriesQueries.js";
 import {
+  deleteTransactionQuerie,
   insertTransaction,
   selectUserTransactionsQuerie,
 } from "../db/queries/transactionsQueries.js";
@@ -10,7 +11,7 @@ export const getAllTransactions = async (req, res) => {
 
   try {
     const transactions = await selectUserTransactionsQuerie(user.id);
-    console.log(transactions)
+
     res.status(200).json(transactions);
   } catch (error) {
     console.log(error);
@@ -81,3 +82,16 @@ export const createTransaction = async (req, res) => {
     res.status(500).json(error);
   }
 };
+
+export async function deleteTransaction(req, res) {
+  const user = req.user;
+  const formData = req.body;
+  
+  try {
+    const transaction = await deleteTransactionQuerie(formData.transaction_id, user.id);
+    res.status(201).json(transaction);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Erro ao deletar transação." });
+  }
+}
