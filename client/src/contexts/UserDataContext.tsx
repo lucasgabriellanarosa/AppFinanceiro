@@ -25,7 +25,8 @@ export const UserDataContext = createContext<UserDataContextType>({
   transactions: [],
   getTransactions: async () => {},
   createTransaction: async () => {},
-  deleteTransaction: async () => {}
+  deleteTransaction: async () => {},
+  updateTransaction: async () => {},
 });
 
 export const UserDataProvider = ({
@@ -215,7 +216,6 @@ export const UserDataProvider = ({
         }),
       );
 
-
       setTransactions(transactions);
     } catch (error) {
       console.log(error);
@@ -233,27 +233,28 @@ export const UserDataProvider = ({
         },
       );
 
-      if(res.status != 201) return;
-      console.log(res.data)
+      if (res.status != 201) return;
 
-      setTransactions([...transactions, {
-        id: res.data.id,
-        account: formData.account,
-        amount: formData.amount,
-        category: formData.category,
-        date: formData.date,
-        description: formData.description,
-        related_account: formData.related_account,
-        type: formData.type
-      }]);
-
+      setTransactions([
+        ...transactions,
+        {
+          id: res.data.id,
+          account: formData.account,
+          amount: formData.amount,
+          category: formData.category,
+          date: formData.date,
+          description: formData.description,
+          related_account: formData.related_account,
+          type: formData.type,
+        },
+      ]);
     } catch (error) {
       console.log(error);
       return;
     }
   };
 
-  const deleteTransaction= async (transaction_id: string) => {
+  const deleteTransaction = async (transaction_id: string) => {
     try {
       const res = await axios.post(
         `${import.meta.env.VITE_API_URL}/transactions/delete/${transaction_id}`,
@@ -262,10 +263,46 @@ export const UserDataProvider = ({
           withCredentials: true,
         },
       );
+      if (res.status != 200) return;
 
-      if (res.status == 201) {
-        getTransactions();
-      }
+      setTransactions((prev) => prev.filter((t) => t.id !== transaction_id));
+    } catch (error) {
+      console.log(error);
+      return;
+    }
+  };
+
+  const updateTransaction = async (formData: TransactionInterface) => {
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/transactions/edit/${formData.id}`,
+        formData,
+        {
+          withCredentials: true,
+        },
+      );
+
+      if (res.status != 200) return;
+      
+      const updatedTransactions = transactions.map((t) => {
+        if (t.id === formData.id) {
+          // Increment the clicked counter
+          return {
+            id: res.data.id,
+            account: formData.account,
+            amount: formData.amount,
+            category: formData.category,
+            date: formData.date,
+            description: formData.description,
+            related_account: formData.related_account,
+            type: formData.type,
+          };
+        } else {
+          return t;
+        }
+      });
+
+      setTransactions(updatedTransactions);
     } catch (error) {
       console.log(error);
       return;
@@ -296,6 +333,7 @@ export const UserDataProvider = ({
         getTransactions,
         createTransaction,
         deleteTransaction,
+        updateTransaction,
       }}
     >
       {children}

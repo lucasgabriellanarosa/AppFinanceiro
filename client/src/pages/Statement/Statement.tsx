@@ -8,7 +8,12 @@ import { UserDataContext } from "@/contexts/UserDataContext";
 import type { TransactionInterface } from "@/@types/Transactions";
 
 export default function Statement() {
-  const { transactions, getTransactions, deleteTransaction } = useContext(UserDataContext);
+  const {
+    transactions,
+    getTransactions,
+    deleteTransaction,
+    updateTransaction,
+  } = useContext(UserDataContext);
   const [selected, setSelected] = useState<TransactionInterface | null>(null);
 
   const {
@@ -25,26 +30,31 @@ export default function Statement() {
     getTransactions();
   }, []);
 
-  function handleSave(transaction: TransactionInterface) {
-    // TODO: chamar o endpoint de editar quando ele existir
-    console.log("Salvar alterações:", transaction);
-    setSelected(null);
-  }
+  const handleSave = async (transaction: TransactionInterface) => {
+    if (!selected?.id) return;
 
-  const handleDelete = async() => {
-    
-    if(!selected?.id){return};
-    
+    try {
+      const res = await updateTransaction(transaction);
+
+      console.log("Salvar alterações:", res);
+    } catch (error) {
+      console.log(error);
+    }
+    setSelected(null);
+  };
+
+  const handleDelete = async () => {
+    if (!selected?.id) return;
+
     try {
       const res = await deleteTransaction(selected.id);
 
-      console.log(res)
-
+      console.log(res);
     } catch (error) {
-      
+      console.log(error);
     }
     setSelected(null);
-  }
+  };
 
   return (
     <>

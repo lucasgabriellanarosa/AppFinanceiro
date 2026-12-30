@@ -47,6 +47,8 @@ import {
 import { Input } from "../ui/input";
 
 export default function AddTransactionDialog() {
+  const [open, setOpen] = useState(false);
+
   const { categories, accounts, createTransaction } =
     useContext(UserDataContext);
 
@@ -74,7 +76,7 @@ export default function AddTransactionDialog() {
     setSelectedCategory(filter[0]?.name ?? "");
   }, [type, categories]);
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async(e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const formData: TransactionInterface = {
@@ -87,13 +89,15 @@ export default function AddTransactionDialog() {
       type: type,
     };
 
-    createTransaction(formData);
+    await createTransaction(formData);
+    setOpen(false);
   };
+  
 
   if (categories.length === 0 || accounts.length === 0) return null;
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <button className="bg-indigo-500 p-2 text-white rounded-md md:w-full">

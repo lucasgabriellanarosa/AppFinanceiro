@@ -36,5 +36,6 @@ export type UserDataContextType = {
   getTransactions: () => Promise<void>;
   createTransaction: (formData: TransactionInterface) => Promise<void>;
   deleteTransaction: (transaction_id: string) => Promise<void>;
+  updateTransaction: (FormData: TransactionInterface) => Promise<void>;
   
 };

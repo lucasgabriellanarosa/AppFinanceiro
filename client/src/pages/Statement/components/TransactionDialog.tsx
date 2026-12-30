@@ -17,6 +17,7 @@ import type {
   TransactionType,
 } from "@/@types/Transactions";
 import { UserDataContext } from "@/contexts/UserDataContext";
+import { formatterBRLtoNumber, formatterToBRL, onChangeFormatterToBRL } from "@/utils/formatter";
 
 const labelClass =
   "uppercase tracking-wider text-[11px] text-neutral-400 font-semibold";
@@ -89,7 +90,7 @@ interface TransactionForm {
 
 const emptyForm: TransactionForm = {
   description: "",
-  amount: "",
+  amount: formatterToBRL(0),
   date: "",
   type: "expense",
   account: "",
@@ -115,15 +116,13 @@ export default function TransactionDialog({
 
   const { accounts, categories } = useContext(UserDataContext);
 
-  // Sempre que abrir outra transação, preenche o formulário com os dados dela
   useEffect(() => {
     setConfirmingDelete(false);
 
     if (transaction) {
-      console.log("transaction: ", transaction);
       setForm({
         description: transaction.description,
-        amount: String(transaction.amount),
+        amount: formatterToBRL(transaction.amount),
         date: format(new Date(transaction.date), "yyyy-MM-dd"),
         type: transaction.type,
         account: transaction.account,
@@ -154,7 +153,7 @@ export default function TransactionDialog({
     onSave({
       ...transaction,
       description: form.description.trim(),
-      amount: Number(form.amount),
+      amount: formatterBRLtoNumber(form.amount),
       date: parseISO(form.date),
       type: form.type,
       account: form.account,
@@ -218,13 +217,19 @@ export default function TransactionDialog({
               <Label htmlFor="transaction-amount" className={labelClass}>
                 Valor
               </Label>
-              <Input
+              {/* <Input
                 id="transaction-amount"
                 type="number"
                 min="0"
                 step="0.01"
                 value={form.amount}
                 onChange={(event) => handleChange("amount", event.target.value)}
+              /> */}
+              <Input
+                id="transaction-amount"
+                value={form.amount}
+                onChange={(e) => handleChange("amount", onChangeFormatterToBRL(e))}
+                min={0}
               />
             </div>
 

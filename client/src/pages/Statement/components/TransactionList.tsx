@@ -56,7 +56,6 @@ export default function TransactionList({
   transactions,
   onSelect,
 }: TransactionListProps) {
-
   return (
     <ul className="flex flex-col gap-3">
       {transactions.map((transaction, index) => {
